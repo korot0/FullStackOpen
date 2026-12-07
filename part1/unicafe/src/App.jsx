@@ -5,35 +5,20 @@ const App = () => {
   const [good, setGood] = useState(0);
   const [neutral, setNeutral] = useState(0);
   const [bad, setBad] = useState(0);
-  const [all, setAll] = useState(0);
-  const [average, setAverage] = useState(0);
-  const [positiveFeedback, setPositiveFeedback] = useState(0);
 
   const increaseGood = () => {
     const updatedGood = good + 1;
-    const updatedAll = all + 1;
     setGood(updatedGood);
-    setAll(updatedAll);
-    setAverage((updatedGood * 1 + bad * -1) / updatedAll);
-    setPositiveFeedback((updatedGood / updatedAll) * 100);
   };
 
   const increaseNeutral = () => {
     const updatedNeutral = neutral + 1;
-    const updatedAll = all + 1;
     setNeutral(updatedNeutral);
-    setAll(updatedAll);
-    setAverage((good * 1 + bad * -1) / updatedAll);
-    setPositiveFeedback((good / updatedAll) * 100);
   };
 
   const increaseBad = () => {
     const updatedBad = bad + 1;
-    const updatedAll = all + 1;
     setBad(updatedBad);
-    setAll(updatedAll);
-    setAverage((good * 1 + updatedBad * -1) / updatedAll);
-    setPositiveFeedback((good / updatedAll) * 100);
   };
 
   return (
@@ -43,12 +28,24 @@ const App = () => {
       <Button text={"neutral"} onClick={increaseNeutral} />
       <Button text={"bad"} onClick={increaseBad} />
       <Header title={"statistics"} />
+      <Statistics good={good} neutral={neutral} bad={bad} />
+    </>
+  );
+};
+
+const Statistics = ({ good, neutral, bad }) => {
+  const all = good + neutral + bad;
+  const average = all !== 0 ? (good * 1 + bad * -1) / all : 0;
+  const positive = all !== 0 ? (good / all) * 100 : 0;
+
+  return (
+    <>
       <div>good {good}</div>
       <div>neutral {neutral}</div>
       <div>bad {bad}</div>
       <div>all {all}</div>
       <div>average {average}</div>
-      <div>positive {positiveFeedback} %</div>
+      <div>positive {positive} %</div>
     </>
   );
 };
