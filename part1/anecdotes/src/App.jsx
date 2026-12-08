@@ -25,15 +25,37 @@ const App = () => {
     setVotes(votesCopy);
   };
 
+  const getTopVotesIndex = () => {
+    let max = votes[0];
+    let maxIndex = 0;
+
+    for (let i = 0; i < votes.length; i++) {
+      if (votes[i] > max) {
+        max = votes[i];
+        maxIndex = i;
+      }
+    }
+
+    return maxIndex;
+  };
+
+  const topIndex = getTopVotesIndex();
+
   return (
     <>
+      <Header text={"Anecdote of the day"} />
       <div>{anecdotes[selected]}</div>
       <Votes votes={votes[selected]} />
       <Button text={"vote"} onClick={vote} />
       <Button text={"next anecdote"} onClick={getRandomQuote} />
+      <Header text={"Anecdote with most votes"} />
+      <div>{anecdotes[topIndex]}</div>
+      <Votes votes={votes[topIndex]} />
     </>
   );
 };
+
+const Header = ({ text }) => <h1>{text}</h1>;
 
 const Button = ({ text, onClick }) => {
   return <button onClick={onClick}>{text}</button>;
