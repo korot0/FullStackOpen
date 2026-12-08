@@ -13,21 +13,32 @@ const App = () => {
   ];
 
   const [selected, setSelected] = useState(0);
+  const [votes, setVotes] = useState(Array(anecdotes.length).fill(0));
 
   const getRandomQuote = () => {
     setSelected(Math.floor(Math.random() * anecdotes.length));
   };
 
+  const vote = () => {
+    const votesCopy = [...votes];
+    votesCopy[selected]++;
+    setVotes(votesCopy);
+  };
+
   return (
     <>
       <div>{anecdotes[selected]}</div>
-      <Button onClick={getRandomQuote} />
+      <Votes votes={votes[selected]} />
+      <Button text={"vote"} onClick={vote} />
+      <Button text={"next anecdote"} onClick={getRandomQuote} />
     </>
   );
 };
 
-const Button = ({ onClick }) => {
-  return <button onClick={onClick}>next anecdote</button>;
+const Button = ({ text, onClick }) => {
+  return <button onClick={onClick}>{text}</button>;
 };
+
+const Votes = ({ votes }) => <p>{`has ${votes} votes`}</p>;
 
 export default App;
