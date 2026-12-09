@@ -6,13 +6,19 @@ const App = () => {
 
   const addName = (e) => {
     e.preventDefault();
-    setPersons(persons.concat({ name: newName }));
-    setNewName("");
+    if (!containsName()) {
+      setPersons(persons.concat({ name: newName }));
+      setNewName("");
+    } else {
+      alert(`${newName} is already added to phonebook`);
+    }
   };
 
   const handleNameChange = (e) => {
     setNewName(e.target.value);
   };
+
+  const containsName = () => persons.some((person) => person.name === newName);
 
   return (
     <>
