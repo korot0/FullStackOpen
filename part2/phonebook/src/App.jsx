@@ -49,27 +49,63 @@ const App = () => {
   return (
     <>
       <h2>Phonebook</h2>
-      <div>
-        filter shown with <input value={filter} onChange={handleFilterChange} />
-      </div>
-      <h2>add a new</h2>
-      <form onSubmit={addPerson}>
-        <div>
-          name: <input value={newName} onChange={handleNameChange} />
-        </div>
-        <div>
-          number: <input value={newNumber} onChange={handleNumberChange} />
-        </div>
-        <div>
-          <button type="submit">add</button>
-        </div>
-      </form>
-      <h2>Numbers</h2>
+      <Filter value={filter} onChange={handleFilterChange} />
+      <h3>add a new</h3>
+      <PersonForm
+        onSubmit={addPerson}
+        newName={newName}
+        newNumber={newNumber}
+        onNameChange={handleNameChange}
+        onNumberChange={handleNumberChange}
+      />
+      <h3>Numbers</h3>
+      <Persons peopleToShow={peopleToShow} />
+    </>
+  );
+};
+
+const Persons = ({ peopleToShow }) => {
+  return (
+    <>
       {peopleToShow.map((person) => (
-        <div key={person.id}>
-          {person.name} {person.number}
-        </div>
+        <Person key={person.id} person={person} />
       ))}
+    </>
+  );
+};
+
+const Person = ({ person }) => (
+  <div>
+    {person.name} {person.number}
+  </div>
+);
+
+const PersonForm = ({
+  onSubmit,
+  newName,
+  newNumber,
+  onNameChange,
+  onNumberChange,
+}) => {
+  return (
+    <form onSubmit={onSubmit}>
+      <div>
+        name: <input value={newName} onChange={onNameChange} />
+      </div>
+      <div>
+        number: <input value={newNumber} onChange={onNumberChange} />
+      </div>
+      <div>
+        <button type="submit">add</button>
+      </div>
+    </form>
+  );
+};
+
+const Filter = ({ value, onChange }) => {
+  return (
+    <>
+      filter shown with <input value={value} onChange={onChange} />
     </>
   );
 };
