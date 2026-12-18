@@ -33,10 +33,12 @@ const App = () => {
 
   const containsName = () => persons.some((person) => person.name === newName);
 
-  const remove = (personId) => {
-    contactsService.remove(personId).then(() => {
-      setPersons(persons.filter((person) => person.id !== personId));
-    });
+  const remove = (person) => {
+    if (window.confirm(`Delete ${person.name}`)) {
+      contactsService.remove(person.id).then(() => {
+        setPersons(persons.filter((p) => p.id !== person.id));
+      });
+    }
   };
 
   const peopleToShow = persons.filter((person) =>
@@ -77,7 +79,7 @@ const Persons = ({ peopleToShow, remove }) => {
         <Person
           key={person.id}
           person={person}
-          onClick={() => remove(person.id)}
+          onClick={() => remove(person)}
         />
       ))}
     </>
