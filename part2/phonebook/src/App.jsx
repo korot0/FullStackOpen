@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import contactsService from "./services/contacts";
 
 const App = () => {
   const [persons, setPersons] = useState([]);
@@ -8,41 +8,36 @@ const App = () => {
   const [filter, setFilter] = useState("");
 
   useEffect(() => {
-    axios.get("http://localhost:3001/persons").then((response) => {
-      setPersons(response.data);
+    contactsService.getAll().then((initialContacts) => {
+      setPersons(initialContacts);
     });
   }, []);
 
   const addPerson = (e) => {
     e.preventDefault();
     if (!containsName()) {
-      setPersons(
-        persons.concat({
-          name: newName,
-          number: newNumber,
-          id: persons.length + 1,
-        }),
-      );
-      setNewName("");
-      setNewNumber("");
+      const person = {
+        name: newName,
+        number: newNumber,
+      };
+
+      contactsService.add(person).then((returnedPerson) => {
+        setPersons(persons.concat(returnedPerson));
+        setNewName("");
+        setNewNumber("");
+      });
     } else {
       alert(`${newName} is already added to phonebook`);
     }
   };
 
-  const handleNumberChange = (e) => {
-    setNewNumber(e.target.value);
-  };
-
-  const handleNameChange = (e) => {
-    setNewName(e.target.value);
-  };
-
-  const handleFilterChange = (e) => {
-    setFilter(e.target.value);
-  };
-
   const containsName = () => persons.some((person) => person.name === newName);
+
+  const remove = (personId) => {
+    contactsService.remove(personId).then(() => {
+      setPersons(persons.filter((person) => person.id !== personId));
+    });
+  };
 
   const peopleToShow = persons.filter((person) =>
     person.name.toLowerCase().includes(filter.toLowerCase()),
@@ -51,36 +46,51 @@ const App = () => {
   return (
     <>
       <h2>Phonebook</h2>
-      <Filter value={filter} onChange={handleFilterChange} />
+      <Filter
+        value={filter}
+        onChange={(e) => {
+          setFilter(e.target.value);
+        }}
+      />
       <h3>add a new</h3>
       <PersonForm
         onSubmit={addPerson}
         newName={newName}
         newNumber={newNumber}
-        onNameChange={handleNameChange}
-        onNumberChange={handleNumberChange}
+        onNameChange={(e) => {
+          setNewName(e.target.value);
+        }}
+        onNumberChange={(e) => {
+          setNewNumber(e.target.value);
+        }}
       />
       <h3>Numbers</h3>
-      <Persons peopleToShow={peopleToShow} />
+      <Persons peopleToShow={peopleToShow} remove={remove} />
     </>
   );
 };
 
-const Persons = ({ peopleToShow }) => {
+const Persons = ({ peopleToShow, remove }) => {
   return (
     <>
       {peopleToShow.map((person) => (
-        <Person key={person.id} person={person} />
+        <Person
+          key={person.id}
+          person={person}
+          onClick={() => remove(person.id)}
+        />
       ))}
     </>
   );
 };
 
-const Person = ({ person }) => (
+const Person = ({ person, onClick }) => (
   <div>
-    {person.name} {person.number}
+    {person.name} {person.number} <DeleteBtn onClick={onClick} />
   </div>
 );
+
+const DeleteBtn = ({ onClick }) => <button onClick={onClick}>remove</button>;
 
 const PersonForm = ({
   onSubmit,
