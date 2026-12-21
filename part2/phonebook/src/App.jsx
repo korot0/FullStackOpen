@@ -46,20 +46,32 @@ const App = () => {
           `${person.name} is already added to phonebook, replace the old number with a new one?`,
         )
       ) {
-        contactsService.update(person, newNumber).then((returnedPerson) => {
-          const updatedPersons = persons.map((p) =>
-            p.id === person.id ? { ...returnedPerson } : p,
-          );
-          setPersons(updatedPersons);
-          setNewName("");
-          setNewNumber("");
-          setStatusMessage(`Updated ${person.name} number`);
-          setStatus("success");
-          setTimeout(() => {
-            setStatusMessage(null);
-            setStatus(null);
-          }, 3000);
-        });
+        contactsService
+          .update(person, newNumber)
+          .then((returnedPerson) => {
+            const updatedPersons = persons.map((p) =>
+              p.id === person.id ? { ...returnedPerson } : p,
+            );
+            setPersons(updatedPersons);
+            setNewName("");
+            setNewNumber("");
+            setStatusMessage(`Updated ${person.name} number`);
+            setStatus("success");
+            setTimeout(() => {
+              setStatusMessage(null);
+              setStatus(null);
+            }, 3000);
+          })
+          .catch(() => {
+            setStatusMessage(
+              `Information of ${person.name} has already been removed from server`,
+            );
+            setStatus("error");
+            setTimeout(() => {
+              setStatusMessage(null);
+              setStatus(null);
+            }, 3000);
+          });
       }
     }
   };
