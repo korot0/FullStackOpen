@@ -1,17 +1,22 @@
 import { useState, useEffect } from "react";
 import contactsService from "./services/contacts";
+import Notification from "./components/Notification";
 
 const App = () => {
   const [persons, setPersons] = useState([]);
   const [newName, setNewName] = useState("");
   const [newNumber, setNewNumber] = useState("");
   const [filter, setFilter] = useState("");
+  const [statusMessage, setStatusMessage] = useState(null);
+  const [status, setStatus] = useState(null);
 
   useEffect(() => {
     contactsService.getAll().then((initialContacts) => {
       setPersons(initialContacts);
     });
   }, []);
+
+  const containsName = () => persons.some((person) => person.name === newName);
 
   const addPerson = (e) => {
     e.preventDefault();
@@ -26,6 +31,12 @@ const App = () => {
         setPersons(persons.concat(returnedPerson));
         setNewName("");
         setNewNumber("");
+        setStatusMessage(`Added ${person.name}`);
+        setStatus("success");
+        setTimeout(() => {
+          setStatusMessage(null);
+          setStatus(null);
+        }, 3000);
       });
     } else {
       const person = persons.find((p) => p.name === newName);
@@ -42,12 +53,16 @@ const App = () => {
           setPersons(updatedPersons);
           setNewName("");
           setNewNumber("");
+          setStatusMessage(`Updated ${person.name} number`);
+          setStatus("success");
+          setTimeout(() => {
+            setStatusMessage(null);
+            setStatus(null);
+          }, 3000);
         });
       }
     }
   };
-
-  const containsName = () => persons.some((person) => person.name === newName);
 
   const remove = (person) => {
     if (window.confirm(`Delete ${person.name}`)) {
@@ -64,6 +79,7 @@ const App = () => {
   return (
     <>
       <h2>Phonebook</h2>
+      <Notification message={statusMessage} status={status} />
       <Filter
         value={filter}
         onChange={(e) => {
