@@ -20,6 +20,10 @@ const App = () => {
     setMatchingCountries(countriesToShow);
   };
 
+  const handleShowCountry = (country) => {
+    setMatchingCountries([country]);
+  };
+
   return (
     <>
       <form
@@ -38,18 +42,21 @@ const App = () => {
           />
         </div>
       </form>
-      <CountriesSearchResults countries={matchingCountries} />
+      <CountriesSearchResults
+        countries={matchingCountries}
+        onShowCountry={handleShowCountry}
+      />
     </>
   );
 };
 
-const CountriesSearchResults = ({ countries }) => {
+const CountriesSearchResults = ({ countries, onShowCountry }) => {
   const countriesLength = countries.length;
 
   if (countriesLength === 1) {
     return <CountryDetails country={countries[0]} />;
   } else if (countriesLength <= 10) {
-    return <CountryList countries={countries} />;
+    return <CountryList countries={countries} onShowCountry={onShowCountry} />;
   } else {
     return <div>Too many matches, specify another filter</div>;
   }
@@ -75,13 +82,24 @@ const CountryDetails = ({ country }) => {
   );
 };
 
-const CountryList = ({ countries }) => {
+const CountryList = ({ countries, onShowCountry }) => {
   return (
     <div>
       {countries.map((country) => (
-        <div key={country.cca2}>{country.name.common}</div>
+        <div key={country.cca2}>
+          <span style={{ marginRight: "5px" }}>{country.name.common}</span>
+          <Button country={country} onShowCountry={onShowCountry} />
+        </div>
       ))}
     </div>
+  );
+};
+
+const Button = ({ country, onShowCountry }) => {
+  return (
+    <>
+      <button onClick={() => onShowCountry(country)}>Show</button>
+    </>
   );
 };
 
